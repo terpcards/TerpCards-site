@@ -1250,7 +1250,7 @@ html { scroll-behavior: smooth; }
   gap: 4px;
   overflow: hidden;
   max-width: 600px;
-  margin: 0 0 26px;
+  margin: 0 0 14px;
   padding: 18px 24px 16px;
   border: 3px solid #FFD36B;
   border-radius: 10px;
@@ -1273,6 +1273,21 @@ html { scroll-behavior: smooth; }
   text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
 }
 .sell-cta-sub { font-size: clamp(14px, 3.4vw, 17px); font-weight: 700; color: #FFE9B0; }
+/* A white pill inside the button, so it plainly reads as something to press */
+.sell-cta-go {
+  margin-top: 8px;
+  padding: 9px 20px;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--red-fill);
+  font-size: clamp(15px, 4vw, 18px);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.sell-cta:hover .sell-cta-go { background: #FFE9B0; }
+/* Even spacing: links, then button, then logo. The hero's own 8px gap is too tight above the button. */
+.hero-body { margin-top: 16px; }
 /* A light streak that sweeps across the button */
 .sell-cta::after {
   content: '';
