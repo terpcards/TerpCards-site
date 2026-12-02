@@ -10,6 +10,7 @@ import { EmailMessage } from 'cloudflare:email';
 import { readConfig, fetchSellerData, checkListings, fetchItemsByLegacyId, sellerSearchUrl, feedbackProfileUrl, ConfigError } from '../lib/ebay.js';
 import { signInUrl, finishSignIn, accountUsername, activeListings, soldListings, listingPhotos, withAccount, AccountError } from '../lib/ebay-account.js';
 import { readSubmission, buildEmail, toMime, ContactError } from '../lib/contact.js';
+import { readSell, buildSellEmail, toSellMime, MAX_TOTAL_BYTES } from '../lib/sell.js';
 import { whatnotToken, fetchSchedule, refreshStats, summarizeStats, refreshOrderStats, orderSales } from '../lib/whatnot.js';
 
 const FRESH_SECONDS = 900;          // a saved copy of your listings counts as fresh for 15 minutes
@@ -19,6 +20,7 @@ const LISTINGS_CRON = '*/10 * * * *'; // the listings schedule; must match "trig
 // Kept in memory while Cloudflare keeps this Worker warm.
 let memo = null;              // { body, savedAt }
 const recentSends = new Map(); // visitor IP -> times they used the contact form recently
+const recentSells = new Map(); // same, for the "Sell me your cards" form
 
 export default {
   async fetch(request, env, ctx) {
@@ -27,6 +29,7 @@ export default {
     if (url.pathname === '/api/listings') return listings(request, env, ctx);
     if (url.pathname === '/api/whatnot') return whatnot(request, env, ctx);
     if (url.pathname === '/api/contact') return contact(request, env);
+    if (url.pathname === '/api/sell') return sell(request, env);
     if (url.pathname === '/api/ebay/connect') return ebayConnect(request, env);
     if (url.pathname === '/api/ebay/callback') return ebayCallback(request, env, ctx);
     if (url.pathname.startsWith('/api/img/')) return ebayPhoto(request, ctx);
@@ -150,6 +153,63 @@ async function contact(request, env) {
   } catch (err) {
     if (err instanceof ContactError) return json({ error: err.publicMessage }, err.status);
     console.error('[contact]', err);
+    return json({ error: SEND_FAILED }, 502);
+  }
+}
+
+// ---------- "Sell me your cards" form (photos and CSVs emailed to you) ----------
+
+async function sell(request, env) {
+  if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405, { Allow: 'POST' });
+
+  const origin = request.headers.get('Origin');
+  if (origin && new URL(origin).host !== new URL(request.url).host) return json({ error: 'Not allowed' }, 403);
+
+  if (!env.CONTACT_EMAIL || !env.CONTACT_FROM || !env.CONTACT_TO) {
+    return json({ error: NOT_SET_UP, code: 'not_configured' }, 503);
+  }
+
+  // Refuse oversized uploads before reading them (the files plus a little for the other fields).
+  const length = Number(request.headers.get('Content-Length'));
+  if (!Number.isFinite(length) || length > MAX_TOTAL_BYTES + 256 * 1024) {
+    return json({ error: 'That upload is too big. Send fewer or smaller files (15 MB total).' }, 413);
+  }
+
+  let form;
+  try {
+    form = await request.formData();
+  } catch {
+    return json({ error: 'Something went wrong with the upload. Please try again.' }, 400);
+  }
+
+  try {
+    const sub = await readSell(form);
+    if (sub.isBot) return json({ ok: true });
+
+    // Soft limit: 3 uploads per visitor per 10 minutes (per Worker instance).
+    const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+    const now = Date.now();
+    const times = (recentSells.get(ip) || []).filter((t) => now - t < 10 * 60e3);
+    if (times.length >= 3) return json({ error: "That's a lot of uploads in a row. Please try again in a few minutes." }, 429);
+    if (recentSells.size > 5000) recentSells.clear();
+    recentSells.set(ip, [...times, now]);
+
+    const mail = buildSellEmail(sub, { siteHost: new URL(request.url).host, now: new Date(now) });
+    const raw = toSellMime({
+      from: env.CONTACT_FROM,
+      fromName: 'TerpCards site',
+      to: env.CONTACT_TO,
+      replyTo: sub.email,
+      subject: mail.subject,
+      text: mail.text,
+      files: sub.files,
+      date: new Date(now),
+    });
+    await env.CONTACT_EMAIL.send(new EmailMessage(env.CONTACT_FROM, env.CONTACT_TO, raw));
+    return json({ ok: true });
+  } catch (err) {
+    if (err instanceof ContactError) return json({ error: err.publicMessage }, err.status);
+    console.error('[sell]', err);
     return json({ error: SEND_FAILED }, 502);
   }
 }

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sell me your cards | TerpCards</title>
+  <meta name="description" content="Send TerpCards photos or a spreadsheet of the cards you want to sell, and get an offer by email.">
+  <meta name="theme-color" content="#121417">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="canonical" href="https://terp.cards/sell">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@75..100,400..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="hero hero-slim">
+    <div class="wrap">
+      <nav class="topbar" aria-label="Back to the shop">
+        <a class="topbar-link" href="/">&larr; Back to the shop</a>
+      </nav>
+      <a class="sell-logo" href="/" aria-label="TerpCards home">
+        <picture>
+          <source type="image/webp" srcset="img/logo-600.webp">
+          <img src="img/logo-600.webp" width="300" height="172" alt="TerpCards">
+        </picture>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <section class="contact" aria-labelledby="sell-title">
+      <div class="wrap">
+        <div class="contact-panel">
+          <div class="contact-intro">
+            <h1 class="contact-title" id="sell-title">Sell me your cards!</h1>
+            <p>Send me photos or a spreadsheet of what you have and I'll get back to you by email with an offer.</p>
+            <p class="contact-hint"><strong>What helps:</strong> clear photos of the fronts (and backs of graded slabs), or a CSV list with player, set, year, grade or condition, and your asking price.</p>
+          </div>
+
+          <form class="contact-form" data-sell-form novalidate>
+            <label class="field">
+              <span class="field-label">Your name <span class="field-optional">(optional)</span></span>
+              <input name="name" type="text" maxlength="100" autocomplete="name">
+            </label>
+
+            <label class="field">
+              <span class="field-label">Your email</span>
+              <input name="email" type="email" required maxlength="200" autocomplete="email" placeholder="you@example.com">
+            </label>
+
+            <div class="field">
+              <span class="field-label" id="files-label">Photos or CSV files</span>
+              <input class="file-input" type="file" id="files" data-file-input multiple accept=".jpg,.jpeg,.png,.gif,.webp,.heic,.heif,.csv,image/*,text/csv" aria-labelledby="files-label" aria-describedby="files-help">
+              <label class="btn btn-outline file-pick" for="files">Choose files</label>
+              <span class="field-hint" id="files-help">Up to 10 files: JPG, PNG, HEIC, WEBP, GIF or CSV. 5&nbsp;MB each, 15&nbsp;MB total.</span>
+              <ul class="file-list" data-file-list aria-live="polite"></ul>
+            </div>
+
+            <label class="field">
+              <span class="field-label">Message <span class="field-optional">(optional if you attach files)</span></span>
+              <textarea name="message" maxlength="4000" rows="5" placeholder="What you have, condition, and your asking price if you have one"></textarea>
+            </label>
+
+            <!-- Hidden from people; spam bots tend to fill it in. -->
+            <div class="hp" aria-hidden="true">
+              <label>Leave this empty <input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+            </div>
+
+            <div class="form-row">
+              <button class="btn btn-primary" type="submit" data-sell-submit>Send to TerpCards</button>
+              <p class="form-status" data-form-status role="status" aria-live="polite"></p>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-inner">
+      <p class="foot-copy">&copy; <span data-year></span> TerpCards &middot; <a href="/">Back to the shop</a></p>
+    </div>
+  </footer>
+
+  <script src="sell.js" defer></script>
+</body>
+</html>

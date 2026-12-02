@@ -1238,3 +1238,33 @@ a { color: inherit; }
 }
 
 html { scroll-behavior: smooth; }
+
+/* ---------- "Sell me your cards" button and page ---------- */
+
+.topbar-cta {
+  background: var(--red-fill);
+  border-color: var(--red-fill);
+  color: var(--paper);
+}
+.topbar-cta:hover { background: #B8121F; border-color: #B8121F; }
+
+.hero-slim { padding-bottom: 28px; }
+.sell-logo { display: inline-block; margin-top: 14px; }
+.sell-logo img { display: block; width: min(300px, 70vw); height: auto; }
+.contact-panel .contact-title { margin: 0 0 14px; }
+
+.file-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.file-input:focus-visible + .file-pick { outline: 2px solid var(--chrome-hi); outline-offset: 2px; }
+.file-pick { justify-self: start; }
+.file-list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 8px; }
+.file-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+}
+.file-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
+.file-size { flex: none; color: var(--muted-on-dark); font-size: 14px; }
