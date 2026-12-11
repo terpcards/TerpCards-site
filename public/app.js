@@ -655,11 +655,10 @@ function renderSold() {
         el('a', { className: 'sold-card', href: s.url, target: '_blank', rel: 'noopener' },
           el('div', { className: 'tile-photo' },
             s.image ? cardPhoto(s.image) : el('span', { className: 'tile-photo-empty' }, 'Photo on eBay'),
-            el('span', { className: 'sold-badge' }, 'Sold')
+            el('span', { className: 'sold-badge' }, 'Sold'),
+            s.price ? el('span', { className: 'sold-price' }, money({ value: s.price, currency: 'USD' })) : null
           ),
-          el('div', { className: 'sold-info' },
-            s.price ? el('span', { className: 'sold-price' }, money({ value: s.price, currency: 'USD' })) : null,
-            el('p', { className: 'sold-name' }, s.title))
+          el('div', { className: 'sold-info' }, el('p', { className: 'sold-name' }, s.title))
         )
       )
     )
