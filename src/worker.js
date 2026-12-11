@@ -351,7 +351,7 @@ async function fetchListings(env, previous, now) {
     count: items.length,
     items,
     held, // cards eBay's search left out but that are still for sale: id -> when they went missing
-    sold: publicSold(sold), // your last few sold cards: title, photo and link only
+    sold: publicSold(sold), // your last few sold cards: title, photo, sale price and link
   });
   return { body, savedAt: now };
 }
@@ -572,6 +572,7 @@ async function readAccountListings(env, cfg, now, known = new Map()) {
   if (!saved || !saved.refreshToken || saved.broken) return { listings: null, sold: kept };
   // Once the sold list is filled in, only the days since the last check need asking about.
   const days = history && history.items.length >= SOLD_SHOWN && now - history.checkedAt < 50 * 864e5
+    && history.items.every((s) => s.price)
     ? (now - history.checkedAt) / 864e5 + 1
     : 60;
   try {
@@ -610,8 +611,8 @@ async function readAccountListings(env, cfg, now, known = new Map()) {
 
 // ---------- Recently sold ----------
 // Your last 24 sold cards, kept in KV so the row stays full even after eBay's 60-day sold list
-// moves on. The page only gets each card's title, photo and eBay link: no prices (eBay hides
-// accepted offers, and so does the site), no dates, and nothing about buyers.
+// moves on. The page gets each card's title, photo, sale price and eBay link: no dates, and
+// nothing about buyers.
 
 const SOLD_KEY = 'ebay-sold';
 const SOLD_SHOWN = 24;
@@ -663,6 +664,7 @@ async function saveSold(env, history, fresh, active, known, photos, now) {
       title: s.title || k?.title || old?.title || null,
       image: k?.image || old?.image || photos.get(s.id) || s.image || null,
       soldAt: s.soldAt || old?.soldAt || now,
+      price: s.price || old?.price || null,
     });
   }
   // Cards already in the row that were saved without a photo
@@ -687,7 +689,7 @@ async function saveSold(env, history, fresh, active, known, photos, now) {
 }
 
 const publicSold = (list) =>
-  (list || []).map(({ id, title, image }) => ({ id, title, image: image || null, url: `https://www.ebay.com/itm/${id}` }));
+  (list || []).map(({ id, title, image, price }) => ({ id, title, image: image || null, price: price || null, url: `https://www.ebay.com/itm/${id}` }));
 
 // Search results, corrected by your account's own list:
 //   - anything not in your account's active list is dropped (it sold or ended)

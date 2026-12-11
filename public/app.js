@@ -643,7 +643,7 @@ async function loadListings() {
 // One row under the listings that moves along by itself, one card every few seconds, and goes
 // back to the start after the last card. It pauses while someone hovers, touches or tabs into it,
 // while it's off screen, and for visitors whose device asks for less motion. Titles and photos
-// only: no prices or dates.
+// and the price each sold for: no dates.
 
 function renderSold() {
   const box = $('[data-sold]');
@@ -657,7 +657,9 @@ function renderSold() {
             s.image ? cardPhoto(s.image) : el('span', { className: 'tile-photo-empty' }, 'Photo on eBay'),
             el('span', { className: 'sold-badge' }, 'Sold')
           ),
-          el('div', { className: 'sold-info' }, el('p', { className: 'sold-name' }, s.title))
+          el('div', { className: 'sold-info' },
+            s.price ? el('span', { className: 'sold-price' }, money({ value: s.price, currency: 'USD' })) : null,
+            el('p', { className: 'sold-name' }, s.title))
         )
       )
     )

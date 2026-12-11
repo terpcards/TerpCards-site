@@ -993,6 +993,14 @@ a { color: inherit; }
   padding: 9px 10px 11px;
   border-top: 1px solid #333A41;
 }
+.sold-price {
+  display: block;
+  margin-bottom: 4px;
+  font-family: var(--display);
+  font-size: 20px;
+  line-height: 1;
+  color: var(--paper);
+}
 /* Three lines, like the listings, so the grade at the end of a title still shows. */
 .sold-name {
   margin: 0;
@@ -1007,6 +1015,7 @@ a { color: inherit; }
 }
 @media (max-width: 559px) {
   .sold-info { padding: 7px 7px 8px; }
+  .sold-price { font-size: 16px; }
   .sold-name { font-size: 10.5px; line-height: 1.25; min-height: 3.75em; }
   .sold-badge { top: 5px; left: 5px; font-size: 9.5px; padding: 3px 6px 2px; }
   .sold-btn { width: 36px; height: 36px; }
