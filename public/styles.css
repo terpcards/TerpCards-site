@@ -998,12 +998,12 @@ a { color: inherit; }
   position: absolute;
   top: 8px;
   right: 8px;
-  padding: 5px 9px 4px 19px;
+  padding: 4px 7px 3px 15px;
   background: #F2B134;
   color: #1B1F24;
-  clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%);
+  clip-path: polygon(8px 0, 100% 0, 100% 100%, 8px 100%, 0 50%);
   font-family: var(--display);
-  font-size: 18px;
+  font-size: 13px;
   line-height: 1;
   white-space: nowrap;
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
@@ -1011,11 +1011,11 @@ a { color: inherit; }
 .sold-price::before {
   content: '';
   position: absolute;
-  left: 8px;
+  left: 6px;
   top: 50%;
-  width: 4px;
-  height: 4px;
-  margin-top: -2px;
+  width: 3px;
+  height: 3px;
+  margin-top: -1.5px;
   border-radius: 50%;
   background: #1B1F24;
 }
@@ -1033,7 +1033,8 @@ a { color: inherit; }
 }
 @media (max-width: 559px) {
   .sold-info { padding: 7px 7px 8px; }
-  .sold-price { top: 5px; right: 5px; font-size: 14px; padding: 4px 7px 3px 16px; }
+  .sold-price { top: 5px; right: 5px; font-size: 10.5px; padding: 3px 5px 2px 11px; clip-path: polygon(6px 0, 100% 0, 100% 100%, 6px 100%, 0 50%); }
+  .sold-price::before { left: 4px; width: 2.5px; height: 2.5px; margin-top: -1.25px; }
   .sold-name { font-size: 10.5px; line-height: 1.25; min-height: 3.75em; }
   .sold-badge { top: 5px; left: 5px; font-size: 9.5px; padding: 3px 6px 2px; }
   .sold-btn { width: 36px; height: 36px; }
