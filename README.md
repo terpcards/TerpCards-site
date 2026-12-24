@@ -139,8 +139,8 @@ Bonus: with Email Routing on, you can also create addresses like `hello@yourdoma
 ## Search engines
 
 - `public/robots.txt` lets search engines crawl the whole site and points them to `https://terp.cards/sitemap.xml`, which the Worker builds from your current listings.
-- **The front page** arrives with your 24 newest cards already in the HTML, so search engines see them without running any JavaScript. `lib/seo.js` puts them where the `<!--cats-->`, `<!--listings-->` and `<!--more-cats-->` markers are in `public/index.html`; keep those markers.
-- **Category pages** (`/cards`, `/cards/football`, `/cards/psa-10`, `/cards/baltimore-ravens`, ...) are built from the same saved listings. The list is at the top of `lib/seo.js`. Teams and sets are linked and put in the sitemap once they have 6 cards; pages with fewer than 4 cards ask search engines to skip them.
+- **The front page** arrives with your 24 newest cards already in the HTML, so search engines see them without running any JavaScript. `lib/seo.js` puts them where the `<!--cats-->` and `<!--listings-->` markers are in `public/index.html`; keep those markers.
+- **Category pages** (`/cards`, `/cards/football`, `/cards/psa-10`, `/cards/baltimore-ravens`, ...) are built from the same saved listings. The list is at the top of `lib/seo.js`. Team and set pages aren't linked on the site, only listed in the sitemap once they have 6 cards; pages with fewer than 4 cards ask search engines to skip them.
 - A card's sport comes from the **Sport** item specific on its eBay listing, so fill that in when you list. Team pages look for the team's name in the title.
 - In Google Search Console, go to **Sitemaps**, enter `sitemap.xml` and submit it once. Bing Webmaster Tools has the same option.
 - `public/index.html` has a canonical tag (`https://terp.cards/` is the one official address) and a hidden block of structured data that tells Google this site and your eBay, Whatnot, X and Instagram pages are all TerpCards. If one of those links changes, update it there as well as in `public/app.js`. You can check the block with Google's Rich Results Test (search.google.com/test/rich-results).
