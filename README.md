@@ -2,14 +2,15 @@
 
 A one-page card shop site. The main section is a live grid of your active eBay listings. Each card links to its eBay listing and has a **Make an offer** button that opens the contact form with that card filled in. Below the grid, an **I buy cards** section invites people selling cards to get in touch. Above the grid, visitors can narrow the cards to graded or raw, and your eBay feedback shows next to the listings heading. There's also a Whatnot block that counts down to your Wednesday 5:30 PM ET show and converts the time for visitors in other time zones.
 
-It runs on **Cloudflare Workers' free plan**. The page files are served free with no limit, and only the listings feed (`/api/listings`) counts toward the free 100,000 requests a day, which caching keeps to a tiny fraction. Your only ongoing cost is the yearly domain renewal.
+It runs on **Cloudflare Workers' free plan**. The image, style and script files are served free with no limit. The front page, category pages and API count toward the free 100,000 requests a day. Your only ongoing cost is the yearly domain renewal.
 
 ```
 public/index.html       the page
-public/robots.txt, sitemap.xml  for search engines
+public/robots.txt       for search engines
 public/styles.css       all styling (colors and fonts are at the top)
 public/app.js           page behavior; your links and show schedule are at the top
 src/worker.js           Cloudflare Worker: /api/listings (eBay), /api/whatnot (your shows) and /api/contact (the form)
+lib/seo.js              category pages, sitemap, and the cards built into the front page
 lib/ebay.js             talks to eBay's Browse API (token, paging, cleanup)
 lib/whatnot.js          talks to Whatnot's Seller API (your show schedule and live status)
 lib/contact.js          checks contact form messages and turns them into an email
@@ -137,7 +138,10 @@ Bonus: with Email Routing on, you can also create addresses like `hello@yourdoma
 
 ## Search engines
 
-- `public/robots.txt` lets search engines crawl the whole site and points them to `public/sitemap.xml`.
+- `public/robots.txt` lets search engines crawl the whole site and points them to `https://terp.cards/sitemap.xml`, which the Worker builds from your current listings.
+- **The front page** arrives with your 24 newest cards already in the HTML, so search engines see them without running any JavaScript. `lib/seo.js` puts them where the `<!--cats-->`, `<!--listings-->` and `<!--more-cats-->` markers are in `public/index.html`; keep those markers.
+- **Category pages** (`/cards`, `/cards/football`, `/cards/psa-10`, `/cards/baltimore-ravens`, ...) are built from the same saved listings. The list is at the top of `lib/seo.js`. Teams and sets are linked and put in the sitemap once they have 6 cards; pages with fewer than 4 cards ask search engines to skip them.
+- A card's sport comes from the **Sport** item specific on its eBay listing, so fill that in when you list. Team pages look for the team's name in the title.
 - In Google Search Console, go to **Sitemaps**, enter `sitemap.xml` and submit it once. Bing Webmaster Tools has the same option.
 - `public/index.html` has a canonical tag (`https://terp.cards/` is the one official address) and a hidden block of structured data that tells Google this site and your eBay, Whatnot, X and Instagram pages are all TerpCards. If one of those links changes, update it there as well as in `public/app.js`. You can check the block with Google's Rich Results Test (search.google.com/test/rich-results).
 

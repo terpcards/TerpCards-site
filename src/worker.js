@@ -4,13 +4,17 @@
 //   /api/whatnot   ->  your next Whatnot shows, and whether you're live right now
 //   /api/contact   ->  the contact form; emails the message to you
 //   /api/img/...   ->  your listing photos, passed through from eBay (see ebayPhoto below)
-//   everything else ->  the static page in /public (served free, the Worker isn't involved)
+//   /               ->  the front page, with your newest cards already in the HTML (lib/seo.js)
+//   /cards, /cards/... -> category pages, built from your listings (lib/seo.js)
+//   /sitemap.xml    ->  the list of pages for search engines
+//   everything else ->  the static files in /public (served free, the Worker isn't involved)
 
 import { EmailMessage } from 'cloudflare:email';
-import { readConfig, fetchSellerData, checkListings, fetchItemsByLegacyId, sellerSearchUrl, feedbackProfileUrl, ConfigError } from '../lib/ebay.js';
+import { readConfig, fetchSellerData, fetchSports, checkListings, fetchItemsByLegacyId, sellerSearchUrl, feedbackProfileUrl, ConfigError } from '../lib/ebay.js';
 import { signInUrl, finishSignIn, accountUsername, activeListings, soldListings, listingPhotos, withAccount, AccountError } from '../lib/ebay-account.js';
 import { readSubmission, buildEmail, toMime, ContactError } from '../lib/contact.js';
 import { readSell, buildSellEmail, toSellMime, MAX_TOTAL_BYTES } from '../lib/sell.js';
+import { catalogFor, renderHome, renderCategory, renderSitemap } from '../lib/seo.js';
 import { whatnotToken, fetchSchedule, refreshStats, summarizeStats, refreshOrderStats, orderSales } from '../lib/whatnot.js';
 
 const FRESH_SECONDS = 900;          // a saved copy of your listings counts as fresh for 15 minutes
@@ -25,6 +29,13 @@ const recentSells = new Map(); // same, for the "Sell me your cards" form
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+
+    if (url.hostname === 'www.terp.cards' || (url.hostname === 'terp.cards' && url.protocol === 'http:' && !url.pathname.startsWith('/api/'))) {
+      return Response.redirect(`https://terp.cards${url.pathname}${url.search}`, 301);
+    }
+    if (url.pathname === '/' || url.pathname === '/sitemap.xml' || url.pathname === '/cards' || url.pathname.startsWith('/cards/')) {
+      return seoPage(request, url, env, ctx);
+    }
 
     if (url.pathname === '/api/listings') return listings(request, env, ctx);
     if (url.pathname === '/api/whatnot') return whatnot(request, env, ctx);
@@ -49,6 +60,57 @@ export default {
     }
   },
 };
+
+// ---------- Pages search engines can read ----------
+// Built from the saved copy of your listings, never by waiting for eBay (unless there's no copy at all).
+
+async function seoPage(request, url, env, ctx) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
+  }
+  const isHome = url.pathname === '/';
+  const send = (body, status = 200, type = 'text/html') => new Response(request.method === 'HEAD' ? null : body, {
+    status,
+    headers: { 'Content-Type': `${type}; charset=utf-8`, 'Cache-Control': status === 200 ? 'public, max-age=0, must-revalidate' : 'no-store' },
+  });
+
+  let catalog = null;
+  try {
+    const now = Date.now();
+    let { copy } = await newestCopy(env, now);
+    if (copy && now - copy.savedAt > STALE_LIMIT_MS) copy = null;
+    if (!copy && !isHome) copy = await refreshListings(env, null);
+    if (copy) catalog = catalogFor(copy);
+  } catch (err) {
+    console.error('[pages]', err);
+  }
+
+  if (isHome) {
+    const page = await env.ASSETS.fetch(new Request(new URL('/', url)));
+    if (!catalog || !page.ok) return page; // the plain page still works: app.js loads the cards
+    const html = await page.text();
+    try {
+      return send(renderHome(html, catalog));
+    } catch (err) {
+      console.error('[pages] front page', err);
+      return send(html);
+    }
+  }
+  if (url.pathname === '/sitemap.xml') return send(renderSitemap(catalog), 200, 'application/xml');
+  if (!catalog) return page('Cards are loading', 'The listings are unavailable for a moment. Please try again shortly.', 503);
+
+  // One address per page: no trailing slash, no "?page=1".
+  const path = url.pathname.replace(/\/+$/, '');
+  const asked = url.searchParams.get('page');
+  if (path !== url.pathname || asked === '1') {
+    return Response.redirect(`${url.origin}${path}${asked && asked !== '1' ? `?page=${encodeURIComponent(asked)}` : ''}`, 301);
+  }
+  const html = renderCategory(catalog, path.slice('/cards'.length).replace(/^\//, ''), asked ? Number(asked) : 1);
+  if (html) return send(html);
+  // A page number past the end (cards sold): go to the category's first page.
+  if (asked && renderCategory(catalog, path.slice('/cards'.length).replace(/^\//, ''), 1)) return Response.redirect(`${url.origin}${path}`, 302);
+  return page('Page not found', "That page doesn't exist. All of my cards are at terp.cards/cards.", 404);
+}
 
 // ---------- Listing photos ----------
 // Firefox's tracking protection (Strict mode, and Firefox on iPhone) blocks photos from eBay's
@@ -230,7 +292,7 @@ const SHARED_CHECK_MS = 30e3;    // a server looks in KV for a newer copy at mos
 const RETRY_MS = 60e3;           // after starting a background refresh, wait this long before another
 const LISTINGS_KEY = 'listings'; // the copy in KV; the time it was fetched is in its metadata
 const SAVED_AT = 'X-Listings-Saved-At';
-const LISTINGS_VERSION = 2; // 2: calculated shipping left out of direct lookups too
+const LISTINGS_VERSION = 3; // 2: calculated shipping left out of direct lookups too. 3: each card's sport
 
 let memoCheckedAt = 0;  // when this server last looked in KV
 let refreshing = null;  // the eBay fetch this server is running right now, if any
@@ -341,6 +403,7 @@ async function fetchListings(env, previous, now) {
     : await holdOnToMissing(cfg, fetched.items, previous, now);
   // Popularity comes only from the account; cards carried over from an earlier copy drop it.
   if (!account) for (const i of items) delete i.popular;
+  await addSports(cfg, items, previous);
   const feedback = fetched.feedback;
   const body = JSON.stringify({
     version: LISTINGS_VERSION,
@@ -354,6 +417,26 @@ async function fetchListings(env, previous, now) {
     sold: publicSold(sold), // your last few sold cards: title, photo, sale price and link
   });
   return { body, savedAt: now };
+}
+
+// Marks each card with its sport, for the category pages. Runs last, so if eBay refuses (or the
+// per-run request limit is reached) only this is missing, and the last copy's sports are used.
+async function addSports(cfg, items, previous) {
+  let sports = new Map();
+  try {
+    sports = await fetchSports(cfg);
+  } catch (err) {
+    console.error('[sports]', err);
+  }
+  let before = [];
+  try {
+    before = previous ? JSON.parse(previous.body).items || [] : [];
+  } catch {}
+  const earlier = new Map(before.map((i) => [i.id, i.sport]));
+  for (const i of items) {
+    const sport = sports.get(i.id) || i.sport || earlier.get(i.id);
+    if (sport) i.sport = sport;
+  }
 }
 
 // ---------- Whatnot schedule ----------

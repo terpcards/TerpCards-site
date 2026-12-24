@@ -4,12 +4,13 @@
   "main": "src/worker.js",
   "compatibility_date": "2026-10-30",
 
-  // The page files. Requests for these are free and never run the Worker.
-  // Only /api/* goes to the Worker, which counts toward the free 100,000 requests a day.
+  // The page files. Requests for these are free and never run the Worker. The addresses in
+  // run_worker_first go to the Worker, which counts toward the free 100,000 requests a day:
+  // the API, plus the pages that have your cards built in for search engines (lib/seo.js).
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*", "/", "/cards", "/cards/*", "/sitemap.xml"]
   },
 
   // Settings that aren't secret. Put your eBay username in EBAY_SELLER.

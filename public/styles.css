@@ -1367,3 +1367,47 @@ html { scroll-behavior: smooth; }
 }
 .file-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
 .file-size { flex: none; color: var(--muted-on-dark); font-size: 14px; }
+
+/* ---------- Front page heading, category links and category pages ---------- */
+
+.hero-title {
+  margin: 0 0 10px;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(32px, 4.4vw, 48px);
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+.cats { margin: 24px 0 0; }
+.cats:empty { display: none; }
+.cats-after { margin-top: 48px; padding-top: 8px; border-top: 1px solid #2F353C; }
+.cats-title { margin: 18px 0 10px; font-size: 15px; font-weight: 700; color: var(--muted-on-dark); }
+.cats-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.cat-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1.5px solid var(--rule);
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.cat-link:hover { border-color: var(--red); background: rgba(236, 30, 45, 0.18); }
+.cat-link[aria-current] { background: var(--red-fill); border-color: var(--red-fill); }
+.cat-count { color: var(--muted-on-dark); font-weight: 400; font-size: 13px; }
+.cat-link[aria-current] .cat-count { color: inherit; }
+.crumbs { margin: 0 0 16px; color: var(--muted-on-dark); font-size: 14px; }
+.cat-about { margin: 14px 0 0; max-width: 62ch; font-size: 18px; }
+.cat-grid { margin-top: 24px; }
+.cat-logo img { width: min(200px, 50vw); }
+a.tile-offer { text-decoration: none; }
+a.page-btn { display: grid; place-items: center; text-decoration: none; }
+.pager-links { flex-wrap: wrap; }
+/* Phones: one row of category links that swipes sideways, so the cards stay near the top. */
+@media (max-width: 559px) {
+  .cats:not(.cats-after) .cats-list { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: calc(-1 * var(--gutter)); padding-right: var(--gutter); }
+  .cats:not(.cats-after) .cat-link { white-space: nowrap; }
+}

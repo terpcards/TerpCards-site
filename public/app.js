@@ -75,7 +75,7 @@ document.addEventListener('DOMContentLoaded', () => {
   bindCalendar();
   showWhatnotStats(null);
   loadWhatnot();
-  showSkeletons(8);
+  if (!$('[data-grid] .tile')) showSkeletons(8); // the Worker usually puts the newest cards in the page already
   bindControls();
   bindContactForm();
   loadListings();
@@ -637,6 +637,17 @@ async function loadListings() {
   $('[data-controls]').hidden = state.items.length === 0;
   render();
   renderSold();
+  offerFromLink();
+}
+
+// "Make an offer" on a category page links here as /#offer=<eBay listing number>.
+function offerFromLink() {
+  const id = (location.hash.match(/^#offer=(\d+)$/) || [])[1];
+  if (!id) return;
+  history.replaceState(null, '', location.pathname);
+  const item = state.items.find((i) => String(i.id).split('|')[1] === id);
+  if (item) startOffer(item);
+  else $('#contact').scrollIntoView();
 }
 
 // ---------- Recently sold ----------

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TerpCards | Sports cards for sale</title>
-  <meta name="description" content="Sports cards for sale, and a live Whatnot show every Wednesday at 5:30 PM ET.">
+  <title>Sports Cards for Sale: Football, Basketball, Baseball | TerpCards</title>
+  <meta name="description" content="Sports cards for sale: graded and raw football, basketball and baseball cards, rookies and autographs. Buy on eBay or make an offer, and watch live on Whatnot every Wednesday.">
   <meta name="theme-color" content="#121417">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -79,13 +79,14 @@
       <div class="hero-body">
         <div class="hero-main">
           <a class="sell-cta" href="/sell"><span class="sell-cta-text">Sell me your cards!</span><span class="sell-cta-go">Click here to start <span aria-hidden="true">&rarr;</span></span></a>
-          <h1 class="logo">
+          <div class="logo">
             <picture>
               <source type="image/webp" srcset="img/logo-600.webp 600w, img/logo-1200.webp 1200w" sizes="(min-width: 860px) 600px, calc(100vw - 32px)">
               <img src="img/logo-1200.png" width="1200" height="687" alt="TerpCards" fetchpriority="high">
             </picture>
-          </h1>
-          <p class="lede">Sports cards for sale, and live on Whatnot every week. Listed cards link straight to their eBay page.</p>
+          </div>
+          <h1 class="hero-title">Sports cards for sale</h1>
+          <p class="lede">Graded and raw football, basketball and baseball cards, and live on Whatnot every week. Listed cards link straight to their eBay page.</p>
           <div class="cta-row">
             <a class="btn btn-primary" href="#listings">Browse listings</a>
             <a class="btn btn-outline" data-link="ebay" href="#" target="_blank" rel="noopener">Open my eBay store</a>
@@ -156,6 +157,9 @@
         <a class="see-all" data-link="ebay" data-see-all href="#" target="_blank" rel="noopener">See everything on eBay</a>
       </div>
 
+      <!-- Links to the category pages, filled in by the Worker (lib/seo.js). -->
+      <nav class="cats" aria-label="Card categories"><!--cats--></nav>
+
       <!-- Shown instead of the listings grid until the eBay feed has listings to show
            (for example, before your eBay API keys are added). app.js decides. -->
       <div class="store" data-store hidden>
@@ -218,9 +222,12 @@
         </label>
       </div>
 
-      <ul class="grid" data-grid aria-label="Listings" tabindex="-1"></ul>
+      <ul class="grid" data-grid aria-label="Listings" tabindex="-1"><!--listings--></ul>
       <nav class="pager" data-pager aria-label="Listing pages" hidden></nav>
       <div class="empty" data-empty hidden></div>
+
+      <!-- Links to the team and set pages, filled in by the Worker (lib/seo.js). -->
+      <nav class="cats cats-after" aria-label="Teams and sets"><!--more-cats--></nav>
 
       <section class="sold" data-sold aria-labelledby="sold-title" hidden>
         <div class="sold-head">
@@ -330,6 +337,7 @@
         <a data-link="x" href="#" target="_blank" rel="noopener" aria-label="X (Twitter)">X</a>
         <a data-link="instagram" href="#" target="_blank" rel="noopener">Instagram</a>
         <a data-link="youtube" href="#" target="_blank" rel="noopener">YouTube</a>
+        <a href="/cards">All Cards</a>
         <a href="/sell">I Buy Cards</a>
         <a href="#contact">Contact</a>
       </nav>
